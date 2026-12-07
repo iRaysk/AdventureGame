@@ -1,0 +1,5 @@
+<Solution>
+  <Folder Name="/tests/">
+    <Project Path="tests/AdventureGame.Tests/AdventureGame.Tests.csproj" />
+  </Folder>
+</Solution>
