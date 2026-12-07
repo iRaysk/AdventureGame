@@ -30,3 +30,5 @@ Object-Oriented Programming.
 ## Development
 
 Lesson 01 - Dungeon and Player
+Lesson 02 - Items, Take, Drop, and Inventory
+Lesson 03 - Darkness and Grue
