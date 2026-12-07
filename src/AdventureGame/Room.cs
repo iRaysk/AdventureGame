@@ -2,78 +2,112 @@ namespace AdventureGame;
 
 public class Room
 {
-    public const string NORTH = "NORTH";
-    public const string SOUTH = "SOUTH";
-    public const string EAST = "EAST";
-    public const string WEST = "WEST";
+  public const string NORTH = "NORTH";
+  public const string SOUTH = "SOUTH";
+  public const string EAST = "EAST";
+  public const string WEST = "WEST";
 
-    public string Name { get; }
-    public string Description { get; set; }
+  public string Name { get; }
+  public string Description { get; set; }
 
-    public Room? North { get; private set; }
-    public Room? South { get; private set; }
-    public Room? East { get; private set; }
-    public Room? West { get; private set; }
+  public Room? North { get; private set; }
+  public Room? South { get; private set; }
+  public Room? East { get; private set; }
+  public Room? West { get; private set; }
 
-    public Room(string name, string description)
+  public Room(string name, string description)
+  {
+    Name = name;
+    Description = description;
+  }
+
+  private readonly List<Item> _items = new List<Item>();
+  public IReadOnlyList<Item> Items => _items.AsReadOnly();
+
+  public Room? GetNeighbor(string direction)
+  {
+    switch (direction)
     {
-        Name = name;
-        Description = description;
+      case NORTH: return North;
+      case SOUTH: return South;
+      case EAST: return East;
+      case WEST: return West;
+      default: return null;
+    }
+  }
+
+  public static string GetReciprocalDirection(string direction)
+  {
+    switch (direction)
+    {
+      case NORTH: return SOUTH;
+      case SOUTH: return NORTH;
+      case EAST: return WEST;
+      case WEST: return EAST;
+      default:
+        throw new ArgumentException("Invalid direction.");
+    }
+  }
+
+  public void Connect(string direction, Room room)
+  {
+    if (room == null)
+      throw new ArgumentNullException(nameof(room));
+
+    if (room == this)
+      throw new InvalidOperationException("A room cannot connect to itself.");
+
+    string opposite = GetReciprocalDirection(direction);
+
+    if (GetNeighbor(direction) != null ||
+        room.GetNeighbor(opposite) != null)
+    {
+      throw new InvalidOperationException("Connection already exists.");
     }
 
-    public Room? GetNeighbor(string direction)
+    SetNeighbor(direction, room);
+    room.SetNeighbor(opposite, this);
+  }
+
+  private void SetNeighbor(string direction, Room room)
+  {
+    switch (direction)
     {
-        switch (direction)
-        {
-            case NORTH: return North;
-            case SOUTH: return South;
-            case EAST: return East;
-            case WEST: return West;
-            default: return null;
-        }
+      case NORTH: North = room; break;
+      case SOUTH: South = room; break;
+      case EAST: East = room; break;
+      case WEST: West = room; break;
+    }
+  }
+  public void PlaceItem(Item item)
+  {
+    ArgumentNullException.ThrowIfNull(item);
+
+    if (_items.Exists(current => ReferenceEquals(current, item)))
+    {
+      throw new InvalidOperationException("This room already contains the item.");
     }
 
-    public static string GetReciprocalDirection(string direction)
+    _items.Add(item);
+  }
+
+  public void RemoveItem(Item item)
+  {
+    ArgumentNullException.ThrowIfNull(item);
+
+    int index = _items.FindIndex(current => ReferenceEquals(current, item));
+
+    if (index < 0)
     {
-        switch (direction)
-        {
-            case NORTH: return SOUTH;
-            case SOUTH: return NORTH;
-            case EAST: return WEST;
-            case WEST: return EAST;
-            default:
-                throw new ArgumentException("Invalid direction.");
-        }
+      throw new InvalidOperationException("This room does not contain the item.");
     }
 
-    public void Connect(string direction, Room room)
-    {
-        if (room == null)
-            throw new ArgumentNullException(nameof(room));
+    _items.RemoveAt(index);
+  }
 
-        if (room == this)
-            throw new InvalidOperationException("A room cannot connect to itself.");
-
-        string opposite = GetReciprocalDirection(direction);
-
-        if (GetNeighbor(direction) != null ||
-            room.GetNeighbor(opposite) != null)
-        {
-            throw new InvalidOperationException("Connection already exists.");
-        }
-
-        SetNeighbor(direction, room);
-        room.SetNeighbor(opposite, this);
-    }
-
-    private void SetNeighbor(string direction, Room room)
-    {
-        switch (direction)
-        {
-            case NORTH: North = room; break;
-            case SOUTH: South = room; break;
-            case EAST: East = room; break;
-            case WEST: West = room; break;
-        }
-    }
+  public Item? FindItem(string itemName)
+  {
+    return _items.Find(item =>
+        string.Equals(item.Name, itemName, StringComparison.OrdinalIgnoreCase));
+  }
 }

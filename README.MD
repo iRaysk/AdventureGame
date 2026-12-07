@@ -1,0 +1,32 @@
+# Adventure Game
+
+A text-based adventure game developed in C# for COMP2400
+Object-Oriented Programming.
+
+## Requirements
+
+- .NET SDK
+- Git
+
+## Build and Run
+
+    dotnet restore
+    dotnet build
+    dotnet test
+    dotnet run --project src/AdventureGame
+
+## Commands
+
+- GO NORTH
+- GO SOUTH
+- GO EAST
+- GO WEST
+- LOOK
+- QUIT
+- TAKE <item name>
+- DROP <item name>
+- INVENTORY
+
+## Development
+
+Lesson 01 - Dungeon and Player
