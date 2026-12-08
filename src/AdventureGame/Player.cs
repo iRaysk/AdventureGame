@@ -15,6 +15,13 @@ public class Player
         throw new ArgumentNullException(nameof(startingRoom));
   }
 
+  public Item? FindItem(string itemName)
+  {
+    return _inventory.Find(item =>
+        string.Equals(item.Name, itemName,
+            StringComparison.OrdinalIgnoreCase));
+  }
+
   public bool TryMove(string direction, out string message)
   {
     if (direction != NORTH && direction != SOUTH &&

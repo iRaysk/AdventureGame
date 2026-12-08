@@ -13,8 +13,37 @@ public class Program
         new LookCommand(),
         new TakeCommand(),
         new DropCommand(),
-        new InventoryCommand()
+        new InventoryCommand(),
+        new UseCommand()
     };
+
+    public static bool HasLight(Player player)
+    {
+        Room room = player.CurrentRoom;
+
+        if (room.IsLit)
+        {
+            return true;
+        }
+
+        foreach (Item item in player.Inventory)
+        {
+            if (item is Lamp lamp && lamp.IsOn)
+            {
+                return true;
+            }
+        }
+
+        foreach (Item item in room.Items)
+        {
+            if (item is Lamp lamp && lamp.IsOn)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     public static void Main()
     {
@@ -39,16 +68,20 @@ public class Program
         Item token = new Item("Brass Token",
             "A square brass token etched with a small tower.");
 
+        Lamp lamp = new Lamp("Lamp",
+            "A sturdy oil lamp with a metal switch.");
+
         gallery.PlaceItem(coin);
         gallery.PlaceItem(ring);
+        gallery.PlaceItem(lamp);
         archive.PlaceItem(token);
 
         Player player = new Player(entrance);
 
         Console.WriteLine("Adventure Game");
-        Console.WriteLine("Commands: GO <direction>, LOOK, TAKE <item name>, DROP <item name>, INVENTORY, QUIT.");
+        Console.WriteLine("Commands: GO <direction>, LOOK, TAKE <item name>, DROP <item name>, INVENTORY, USE <item name>, QUIT.");
 
-        ShowRoom(player.CurrentRoom);
+        ShowRoom(player);
 
         while (true)
         {
@@ -58,7 +91,7 @@ public class Program
 
             if (input == "")
             {
-                Console.WriteLine("Enter GO, LOOK, TAKE, DROP, INVENTORY, or QUIT.");
+                Console.WriteLine("Enter GO, LOOK, TAKE, DROP, INVENTORY, USE, or QUIT.");
                 continue;
             }
 
@@ -84,7 +117,7 @@ public class Program
 
             if (selected == null)
             {
-                Console.WriteLine("Unknown command. Use GO, LOOK, TAKE, DROP, INVENTORY, or QUIT.");
+                Console.WriteLine("Unknown command. Use GO, LOOK, TAKE, DROP, INVENTORY, USE, or QUIT.");
                 continue;
             }
 
@@ -146,7 +179,7 @@ public class Program
 
     public static bool IsGrueAttack(Player player, string[] words)
     {
-        if (player.CurrentRoom.IsLit)
+        if (HasLight(player))
         {
             return false;
         }
@@ -163,6 +196,16 @@ public class Program
             return false;
         }
 
+        if (words[0] == USE && words.Length >= 2)
+        {
+            string target = string.Join(" ", words, 1, words.Length - 1);
+
+            if (player.FindItem(target) is Lamp lamp && !lamp.IsOn)
+            {
+                return false;
+            }
+        }
+
         return true;
     }
 
@@ -171,13 +214,15 @@ public class Program
         return input?.Trim().ToUpperInvariant() ?? QUIT;
     }
 
-    public static void ShowRoom(Room room)
+    public static void ShowRoom(Player player)
     {
-        if (!room.IsLit)
+        if (!HasLight(player))
         {
             Console.WriteLine("It is dark. You cannot see the room or its contents.");
             return;
         }
+
+        Room room = player.CurrentRoom;
 
         Console.WriteLine($"{room.Name}: {room.Description}");
 

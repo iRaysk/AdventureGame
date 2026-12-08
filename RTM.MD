@@ -16,7 +16,8 @@
 | AGB-FR-011 | VERIFIED | Player.TryDrop, InventoryTests.cs | Drop items |
 | AGB-RULE-001 | PARTIAL | Room.cs, Player.cs | Item location |
 | AGB-RULE-002 | VERIFIED | InventoryTests.cs | Reference identity during transfers |
-| AGB-FR-005 | PARTIAL | Room.IsLit, Program.ShowRoom, DarknessTests.cs | Dark room visibility |
-| AGB-FR-006 | PARTIAL | Program.IsGrueAttack, DarknessTests.cs | Grue hazard and safe retreat |
+| AGB-FR-005 | VERIFIED | Program.HasLight, Program.ShowRoom, LampTests.cs | Dynamic room illumination |
+| AGB-FR-006 | VERIFIED | Program.IsGrueAttack, DarknessTests.cs, LampTests.cs | Darkness hazard and safe exceptions |
+| AGB-FR-007 | VERIFIED | Lamp.cs, UseCommand.cs, LampTests.cs | Lamp activation and persistent state |
 | AGB-FR-024 | PARTIAL | Program.cs | Grue defeat ends the game |
 | AGB-NFR-006 | PARTIAL | ICommand.cs, Command classes | Context-sensitive Grue narration |

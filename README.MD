@@ -26,6 +26,7 @@ Object-Oriented Programming.
 - TAKE <item name>
 - DROP <item name>
 - INVENTORY
+- USE <item name>
 
 ## Development
 
@@ -33,3 +34,4 @@ Lesson 01 - Dungeon and Player
 Lesson 02 - Items, Take, Drop, and Inventory
 Lesson 03 - Darkness and Grue
 Lesson 04 - Command Refactoring
+Lesson 05 - Lamp and Inheritance
