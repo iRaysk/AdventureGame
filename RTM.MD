@@ -19,3 +19,4 @@
 | AGB-FR-005 | PARTIAL | Room.IsLit, Program.ShowRoom, DarknessTests.cs | Dark room visibility |
 | AGB-FR-006 | PARTIAL | Program.IsGrueAttack, DarknessTests.cs | Grue hazard and safe retreat |
 | AGB-FR-024 | PARTIAL | Program.cs | Grue defeat ends the game |
+| AGB-NFR-006 | PARTIAL | ICommand.cs, Command classes | Context-sensitive Grue narration |

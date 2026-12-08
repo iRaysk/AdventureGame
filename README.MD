@@ -32,3 +32,4 @@ Object-Oriented Programming.
 Lesson 01 - Dungeon and Player
 Lesson 02 - Items, Take, Drop, and Inventory
 Lesson 03 - Darkness and Grue
+Lesson 04 - Command Refactoring
