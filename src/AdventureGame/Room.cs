@@ -29,6 +29,8 @@ public class Room
 
   private readonly List<Item> _items = new List<Item>();
   private readonly Dictionary<string, Door> _doors = new Dictionary<string, Door>();
+  private readonly List<Lever> _levers = new List<Lever>();
+  public IReadOnlyList<Lever> Levers => _levers.AsReadOnly();
   public IReadOnlyList<Item> Items => _items.AsReadOnly();
 
   public Room? GetNeighbor(string direction)
@@ -41,6 +43,38 @@ public class Room
       case WEST: return West;
       default: return null;
     }
+  }
+
+  public void PlaceLever(Lever lever)
+  {
+    ArgumentNullException.ThrowIfNull(lever);
+
+    if (string.IsNullOrWhiteSpace(lever.Name))
+    {
+      throw new ArgumentException("A Lever must have a name.");
+    }
+
+    if (FindLever(lever.Name) != null)
+    {
+      throw new InvalidOperationException(
+          "This room already contains a Lever with that name.");
+    }
+
+    _levers.Add(lever);
+  }
+
+  public Lever? FindLever(string name)
+  {
+    foreach (Lever lever in _levers)
+    {
+      if (string.Equals(lever.Name, name,
+          StringComparison.OrdinalIgnoreCase))
+      {
+        return lever;
+      }
+    }
+
+    return null;
   }
 
   public static string GetReciprocalDirection(string direction)

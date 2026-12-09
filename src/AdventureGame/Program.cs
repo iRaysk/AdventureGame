@@ -7,15 +7,16 @@ public class Program
 {
     public const string QUIT = "QUIT";
     private static readonly IReadOnlyList<ICommand> commands = new ICommand[]
-    {
+{
     new GoCommand(),
     new LookCommand(),
     new TakeCommand(),
     new DropCommand(),
     new InventoryCommand(),
     new UseCommand(),
-    new OpenCommand()
-    };
+    new OpenCommand(),
+    new InteractCommand()
+};
     private static void ShowDoor(Room room, string direction)
     {
         Door? door = room.GetDoor(direction);
@@ -75,14 +76,14 @@ public class Program
     {
         Room entrance = new Room("Entrance",
             "A dry stone chamber with daylight spilling through the doorway.");
-
         Room gallery = new Room("Gallery",
             "A long gallery lined with faded banners.");
-
         Room archive = new Room("Archive",
             "An archive whose shelves hold dust-covered chronicles.", false);
         Room storage = new Room("Storage",
             "A small storage room filled with wooden crates.");
+        Room workshop = new Room("Workshop",
+            "A quiet workshop lined with tools and benches.");
 
         entrance.Connect(EAST, gallery);
         gallery.Connect(NORTH, archive);
@@ -107,6 +108,10 @@ public class Program
 
         gallery.AttachDoor(EAST, ironDoor);
 
+        Lever lever = new Lever("Lever", storage, workshop, NORTH);
+
+        storage.PlaceLever(lever);
+
         gallery.PlaceItem(coin);
         gallery.PlaceItem(ring);
         gallery.PlaceItem(lamp);
@@ -116,7 +121,7 @@ public class Program
         Player player = new Player(entrance);
 
         Console.WriteLine("Adventure Game");
-        Console.WriteLine("Commands: GO <direction>, LOOK, TAKE <item name>, DROP <item name>, INVENTORY, USE <item name>, OPEN <object name>, QUIT.");
+        Console.WriteLine("Commands: GO <direction>, LOOK, TAKE <item name>, DROP <item name>, INVENTORY, USE <item name>, OPEN <object name>, INTERACT <object name>, QUIT.");
 
         ShowRoom(player);
 
@@ -128,7 +133,7 @@ public class Program
 
             if (input == "")
             {
-                Console.WriteLine("Enter GO, LOOK, TAKE, DROP, INVENTORY, USE, OPEN, or QUIT.");
+                Console.WriteLine("Enter GO, LOOK, TAKE, DROP, INVENTORY, USE, OPEN, INTERACT, or QUIT.");
                 continue;
             }
 
@@ -154,7 +159,7 @@ public class Program
 
             if (selected == null)
             {
-                Console.WriteLine("Unknown command. Use GO, LOOK, TAKE, DROP, INVENTORY, USE, OPEN, or QUIT.");
+                Console.WriteLine("Unknown command. Use GO, LOOK, TAKE, DROP, INVENTORY, USE, OPEN, INTERACT, or QUIT.");
                 continue;
             }
 
@@ -292,6 +297,13 @@ public class Program
         ShowDoor(room, SOUTH);
         ShowDoor(room, EAST);
         ShowDoor(room, WEST);
+
+        foreach (Lever lever in room.Levers)
+        {
+            string state = lever.IsActivated ? "activated" : "inactive";
+
+            Console.WriteLine($"Mechanism: {lever.Name} ({state})");
+        }
     }
 
     public static void ShowInventory(Player player)

@@ -28,6 +28,7 @@ Object-Oriented Programming.
 - INVENTORY
 - USE <item name>
 - OPEN <object name>
+- INTERACT <object name>
 
 ## Development
 
@@ -36,3 +37,5 @@ Lesson 02 - Items, Take, Drop, and Inventory
 Lesson 03 - Darkness and Grue
 Lesson 04 - Command Refactoring
 Lesson 05 - Lamp and Inheritance
+Lesson 06 - Doors, Keys, and Locks
+Lesson 07 - Levers and World-State
