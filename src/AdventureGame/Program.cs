@@ -1,4 +1,4 @@
-﻿
+
 using static AdventureGame.Room;
 using static AdventureGame.ICommand;
 
@@ -99,6 +99,9 @@ public class Program
         gallery.Connect(NORTH, archive);
         gallery.Connect(EAST, storage);
         workshop.Connect(EAST, innerHall);
+
+        Door woodenDoor = new Door("Wooden Door");
+        workshop.AttachDoor(EAST, woodenDoor);
 
         Item coin = new Item("Old Coin",
             "A tarnished coin stamped with a forgotten crest.");
