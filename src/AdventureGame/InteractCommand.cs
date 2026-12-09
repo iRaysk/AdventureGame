@@ -2,36 +2,37 @@ namespace AdventureGame;
 
 public class InteractCommand : ICommand
 {
-  public string Verb => ICommand.INTERACT;
+    public string Verb => ICommand.INTERACT;
 
-  public bool HasValidArguments(string[] words, out string message)
-  {
-    if (words.Length >= 2)
+    public bool HasValidArguments(string[] words, out string message)
     {
-      message = string.Empty;
-      return true;
+        if (words.Length >= 2)
+        {
+            message = string.Empty;
+            return true;
+        }
+
+        message = "Use INTERACT followed by an object name.";
+        return false;
     }
 
-    message = "Use INTERACT followed by an object name.";
-    return false;
-  }
-
-  public void Execute(Player player, string target)
-  {
-    Lever? lever = player.CurrentRoom.FindLever(target);
-
-    if (lever == null)
+    public void Execute(Player player, string target)
     {
-      Console.WriteLine($"You cannot interact with {target} here.");
-      return;
+        IInteractable? interactable =
+            player.CurrentRoom.FindInteractable(target);
+
+        if (interactable == null)
+        {
+            Console.WriteLine($"You cannot interact with {target} here.");
+            return;
+        }
+
+        interactable.TryInteract(out string message);
+        Console.WriteLine(message);
     }
 
-    lever.TryActivate(out string message);
-    Console.WriteLine(message);
-  }
-
-  public string DescribeInterruptedAttempt()
-  {
-    return "You reach toward something in the dark. A sudden movement interrupts you.";
-  }
+    public string DescribeInterruptedAttempt()
+    {
+        return "You reach toward something in the dark. A sudden movement interrupts you.";
+    }
 }

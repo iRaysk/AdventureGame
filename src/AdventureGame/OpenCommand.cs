@@ -2,36 +2,38 @@ namespace AdventureGame;
 
 public class OpenCommand : ICommand
 {
-  public string Verb => ICommand.OPEN;
+    public string Verb => ICommand.OPEN;
 
-  public bool HasValidArguments(string[] words, out string message)
-  {
-    if (words.Length >= 2)
+    public bool HasValidArguments(string[] words, out string message)
     {
-      message = string.Empty;
-      return true;
+        if (words.Length >= 2)
+        {
+            message = string.Empty;
+            return true;
+        }
+
+        message = "Use OPEN followed by an object name.";
+        return false;
     }
 
-    message = "Use OPEN followed by an object name.";
-    return false;
-  }
-
-  public void Execute(Player player, string target)
-  {
-    Door? door = player.CurrentRoom.FindDoor(target);
-
-    if (door == null)
+    public void Execute(Player player, string target)
     {
-      Console.WriteLine($"There is no {target} to open in {player.CurrentRoom.Name}.");
-      return;
+        IOpenable? openable = player.CurrentRoom.FindOpenable(target);
+
+        if (openable == null)
+        {
+            Console.WriteLine(
+                $"There is no {target} to open in {player.CurrentRoom.Name}.");
+            return;
+        }
+
+        openable.TryOpen(player, out string message);
+
+        Console.WriteLine(message);
     }
 
-    door.TryOpen(player, out string message);
-    Console.WriteLine(message);
-  }
-
-  public string DescribeInterruptedAttempt()
-  {
-    return "You reach for something in the darkness. Something reaches you first.";
-  }
+    public string DescribeInterruptedAttempt()
+    {
+        return "You reach for something in the darkness. Something reaches you first.";
+    }
 }

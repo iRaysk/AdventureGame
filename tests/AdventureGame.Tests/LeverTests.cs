@@ -1,3 +1,4 @@
+
 using Xunit;
 using AdventureGame;
 using static AdventureGame.Room;
@@ -17,6 +18,7 @@ public class LeverTests
         Assert.False(lever.IsActivated);
         Assert.Null(storage.North);
         Assert.Null(workshop.South);
+        Assert.Equal("inactive", lever.Status);
     }
 
     [Fact]
@@ -27,8 +29,9 @@ public class LeverTests
 
         Lever lever = new Lever("Lever", storage, workshop, NORTH);
 
-        Assert.True(lever.TryActivate(out _));
+        Assert.True(lever.TryInteract(out _));
         Assert.True(lever.IsActivated);
+        Assert.Equal("activated", lever.Status);
 
         Assert.Same(workshop, storage.North);
         Assert.Same(storage, workshop.South);
@@ -55,13 +58,13 @@ public class LeverTests
 
         Lever lever = new Lever("Lever", storage, workshop, NORTH);
 
-        storage.PlaceLever(lever);
+        storage.PlaceInteractable(lever);
 
         Player player = new Player(storage);
 
         Assert.False(player.TryTake("Lever", out _));
         Assert.Empty(player.Inventory);
-        Assert.Same(lever, storage.FindLever("Lever"));
+        Assert.Same(lever, storage.FindInteractable("Lever"));
     }
 
     [Fact]
@@ -95,10 +98,10 @@ public class LeverTests
 
         Lever lever = new Lever("Lever", storage, workshop, NORTH);
 
-        storage.PlaceLever(lever);
+        storage.PlaceInteractable(lever);
 
-        Assert.Same(lever, storage.FindLever("LEVER"));
-        Assert.Same(lever, storage.FindLever("lever"));
+        Assert.Same(lever, storage.FindInteractable("LEVER"));
+        Assert.Same(lever, storage.FindInteractable("lever"));
     }
 
     [Fact]

@@ -1,4 +1,5 @@
-﻿using static AdventureGame.Room;
+﻿
+using static AdventureGame.Room;
 using static AdventureGame.ICommand;
 
 namespace AdventureGame;
@@ -126,7 +127,7 @@ public class Program
 
         Lever lever = new Lever("Lever", storage, workshop, NORTH);
 
-        storage.PlaceLever(lever);
+        storage.PlaceInteractable(lever);
 
         Goblin goblin = new Goblin("Goblin", EAST);
 
@@ -135,15 +136,29 @@ public class Program
         gallery.PlaceItem(coin);
         gallery.PlaceItem(ring);
         gallery.PlaceItem(lamp);
+
         archive.PlaceItem(token);
         archive.PlaceItem(ironKey);
+
         storage.PlaceItem(weapon);
         workshop.PlaceItem(potion);
 
+        Item chestKey = new Item("Chest Key",
+            "A small brass key with a carved handle.");
+
+        Item treasure = new Item("Treasure",
+            "An ornate golden relic worth the journey.");
+
+        TreasureChest chest = new TreasureChest(
+            "Treasure Chest", chestKey, treasure);
+
+        innerHall.PlaceItem(chestKey);
+        innerHall.PlaceChest(chest);
+
         Player player = new Player(entrance);
 
-        Console.WriteLine("Adventure Game - Specialized Item Use");
-        Console.WriteLine("Commands: GO <direction>, LOOK, TAKE <item name>, DROP <item name>, INVENTORY, USE <item name>, OPEN <object name>, INTERACT <object name>, QUIT.");
+        Console.WriteLine("Adventure Game - Treasure and Victory");
+        Console.WriteLine("Commands: GO <direction>, LOOK, TAKE <item name>, DROP <item name>, INVENTORY, USE <item name>, USE <weapon name> ON <target name>, OPEN <object name>, INTERACT <object name>, QUIT.");
 
         ShowRoom(player);
 
@@ -155,7 +170,8 @@ public class Program
 
             if (input == "")
             {
-                Console.WriteLine("Enter GO, LOOK, TAKE, DROP, INVENTORY, USE, OPEN, INTERACT, or QUIT.");
+                Console.WriteLine(
+                    "Enter GO, LOOK, TAKE, DROP, INVENTORY, USE, OPEN, INTERACT, or QUIT.");
                 continue;
             }
 
@@ -181,7 +197,8 @@ public class Program
 
             if (selected == null)
             {
-                Console.WriteLine("Unknown command. Use GO, LOOK, TAKE, DROP, INVENTORY, USE, OPEN, INTERACT, or QUIT.");
+                Console.WriteLine(
+                    "Unknown command. Use GO, LOOK, TAKE, DROP, INVENTORY, USE, OPEN, INTERACT, or QUIT.");
                 continue;
             }
 
@@ -198,7 +215,8 @@ public class Program
             if (IsGrueAttack(player, words))
             {
                 Console.WriteLine(selected.DescribeInterruptedAttempt());
-                Console.WriteLine("A Grue devours you. You have been defeated.");
+                Console.WriteLine(
+                    "A Grue devours you. You have been defeated.");
 
                 player.Defeat();
                 return;
@@ -208,6 +226,13 @@ public class Program
 
             if (player.IsDefeated)
             {
+                return;
+            }
+
+            if (player.Carries(treasure))
+            {
+                Console.WriteLine(
+                    "You recovered the Treasure. Victory!");
                 return;
             }
         }
@@ -294,7 +319,8 @@ public class Program
     {
         if (!HasLight(player))
         {
-            Console.WriteLine("It is dark. You cannot see the room or its contents.");
+            Console.WriteLine(
+                "It is dark. You cannot see the room or its contents.");
             return;
         }
 
@@ -333,17 +359,39 @@ public class Program
         ShowDoor(room, EAST);
         ShowDoor(room, WEST);
 
-        foreach (Lever lever in room.Levers)
+        foreach (IInteractable interactable in room.Interactables)
         {
-            string state = lever.IsActivated ? "activated" : "inactive";
-
-            Console.WriteLine($"Mechanism: {lever.Name} ({state})");
+            Console.WriteLine(
+                $"Mechanism: {interactable.Name} ({interactable.Status})");
         }
 
         foreach (Goblin goblin in room.Goblins)
         {
             Console.WriteLine(
                 $"Creature: {goblin.Name} (guarding {goblin.GuardedDirection})");
+        }
+
+        if (room.Chest != null)
+        {
+            TreasureChest chest = room.Chest;
+
+            string state;
+
+            if (chest.IsOpen)
+            {
+                state = "open";
+            }
+            else if (chest.IsLocked)
+            {
+                state = "locked";
+            }
+            else
+            {
+                state = "closed";
+            }
+
+            Console.WriteLine(
+                $"Container: {chest.Name} ({state})");
         }
     }
 
@@ -359,7 +407,8 @@ public class Program
 
         foreach (Item item in player.Inventory)
         {
-            Console.WriteLine($"  - {item.Name}: {item.Description}");
+            Console.WriteLine(
+                $"  - {item.Name}: {item.Description}");
         }
     }
 }
