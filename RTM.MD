@@ -19,8 +19,11 @@
 | AGB-FR-005 | VERIFIED | Program.HasLight, Program.ShowRoom, LampTests.cs | Dynamic room illumination |
 | AGB-FR-006 | VERIFIED | Program.IsGrueAttack, DarknessTests.cs, LampTests.cs | Darkness hazard and safe exceptions |
 | AGB-FR-007 | VERIFIED | Lamp.cs, UseCommand.cs, LampTests.cs | Lamp activation and persistent state |
-| AGB-FR-024 | PARTIAL | Program.cs | Grue defeat ends the game |
+| AGB-FR-024 | VERIFIED | Program.cs, Player.cs, GoblinTests.cs | Grue and Goblin defeat terminate gameplay |
 | AGB-NFR-006 | PARTIAL | ICommand.cs, Command classes | Context-sensitive Grue narration |
 | AGB-FR-014 | PARTIAL | Door.cs, DoorTests.cs | Locked door implemented; chest pending |
 | AGB-FR-015 | PARTIAL | Door.TryOpen, DoorTests.cs | Exact key identity and non-consumption |
 | AGB-FR-016 | PARTIAL | OpenCommand.cs, DoorTests.cs | Door opening implemented; chest pending |
+| AGB-FR-018 | PARTIAL | Room.cs, GoblinTests.cs | Creature placement and lookup |
+| AGB-FR-019 | PARTIAL | Goblin.cs, GoblinTests.cs | Goblin guards a designated exit |
+| AGB-FR-020 | PARTIAL | Player.cs, GoblinTests.cs | Wounding and fatal encounters |

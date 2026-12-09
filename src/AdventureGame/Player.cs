@@ -6,6 +6,8 @@ public class Player
 {
   public Room CurrentRoom { get; private set; }
   public string? ReturnDirection { get; private set; }
+  public PlayerHealth Health { get; private set; } = PlayerHealth.Healthy;
+  public bool IsDefeated => Health == PlayerHealth.Defeated;
   private readonly List<Item> _inventory = new List<Item>();
   public IReadOnlyList<Item> Inventory => _inventory.AsReadOnly();
 
@@ -15,6 +17,25 @@ public class Player
         throw new ArgumentNullException(nameof(startingRoom));
   }
 
+  public void Defeat()
+  {
+    Health = PlayerHealth.Defeated;
+  }
+
+  public PlayerHealth ReceiveGoblinAttack()
+  {
+    if (Health == PlayerHealth.Healthy)
+    {
+      Health = PlayerHealth.Wounded;
+    }
+    else
+    {
+      Health = PlayerHealth.Defeated;
+    }
+
+    return Health;
+  }
+
   public Item? FindItem(string itemName)
   {
     return _inventory.Find(item =>
@@ -22,28 +43,44 @@ public class Player
             StringComparison.OrdinalIgnoreCase));
   }
   public bool TryMove(string direction, out string message)
-  {
+{
+    return TryMove(direction, out message, out _);
+}
+
+public bool TryMove(string direction, out string message,
+    out bool fatalEncounter)
+{
+    fatalEncounter = false;
+
     if (direction != NORTH && direction != SOUTH &&
         direction != EAST && direction != WEST)
     {
-      message = $"Unknown direction {direction}. Choose NORTH, SOUTH, EAST, or WEST.";
-      return false;
+        message = $"Unknown direction {direction}. Choose NORTH, SOUTH, EAST, or WEST.";
+        return false;
     }
 
     Room? destination = CurrentRoom.GetNeighbor(direction);
 
     if (destination == null)
     {
-      message = $"There is no exit {direction} from {CurrentRoom.Name}.";
-      return false;
+        message = $"There is no exit {direction} from {CurrentRoom.Name}.";
+        return false;
     }
 
     Door? door = CurrentRoom.GetDoor(direction);
 
     if (door != null && !door.IsOpen)
     {
-      message = $"The {door.Name} is closed. You cannot pass.";
-      return false;
+        message = $"The {door.Name} is closed. You cannot pass.";
+        return false;
+    }
+
+    Goblin? guard = CurrentRoom.FindGuard(direction);
+
+    if (guard != null &&
+        guard.TryBlockPassage(this, direction, out message, out fatalEncounter))
+    {
+        return false;
     }
 
     ReturnDirection = Room.GetReciprocalDirection(direction);
@@ -51,7 +88,7 @@ public class Player
 
     message = $"You move {direction} to {CurrentRoom.Name}.";
     return true;
-  }
+}
   public bool TryTake(string itemName, out string message)
   {
     Item? item = CurrentRoom.FindItem(itemName);

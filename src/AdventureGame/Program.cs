@@ -6,17 +6,19 @@ namespace AdventureGame;
 public class Program
 {
     public const string QUIT = "QUIT";
+
     private static readonly IReadOnlyList<ICommand> commands = new ICommand[]
-{
-    new GoCommand(),
-    new LookCommand(),
-    new TakeCommand(),
-    new DropCommand(),
-    new InventoryCommand(),
-    new UseCommand(),
-    new OpenCommand(),
-    new InteractCommand()
-};
+    {
+        new GoCommand(),
+        new LookCommand(),
+        new TakeCommand(),
+        new DropCommand(),
+        new InventoryCommand(),
+        new UseCommand(),
+        new OpenCommand(),
+        new InteractCommand()
+    };
+
     private static void ShowDoor(Room room, string direction)
     {
         Door? door = room.GetDoor(direction);
@@ -76,18 +78,26 @@ public class Program
     {
         Room entrance = new Room("Entrance",
             "A dry stone chamber with daylight spilling through the doorway.");
+
         Room gallery = new Room("Gallery",
             "A long gallery lined with faded banners.");
+
         Room archive = new Room("Archive",
             "An archive whose shelves hold dust-covered chronicles.", false);
+
         Room storage = new Room("Storage",
             "A small storage room filled with wooden crates.");
+
         Room workshop = new Room("Workshop",
             "A quiet workshop lined with tools and benches.");
+
+        Room innerHall = new Room("Inner Hall",
+            "A quiet hall beyond the workshop.");
 
         entrance.Connect(EAST, gallery);
         gallery.Connect(NORTH, archive);
         gallery.Connect(EAST, storage);
+        workshop.Connect(EAST, innerHall);
 
         Item coin = new Item("Old Coin",
             "A tarnished coin stamped with a forgotten crest.");
@@ -111,6 +121,10 @@ public class Program
         Lever lever = new Lever("Lever", storage, workshop, NORTH);
 
         storage.PlaceLever(lever);
+
+        Goblin goblin = new Goblin("Goblin", EAST);
+
+        workshop.PlaceGoblin(goblin);
 
         gallery.PlaceItem(coin);
         gallery.PlaceItem(ring);
@@ -177,10 +191,17 @@ public class Program
             {
                 Console.WriteLine(selected.DescribeInterruptedAttempt());
                 Console.WriteLine("A Grue devours you. You have been defeated.");
+
+                player.Defeat();
                 return;
             }
 
             selected.Execute(player, target);
+
+            if (player.IsDefeated)
+            {
+                return;
+            }
         }
     }
 
@@ -293,6 +314,7 @@ public class Program
 
             Console.WriteLine();
         }
+
         ShowDoor(room, NORTH);
         ShowDoor(room, SOUTH);
         ShowDoor(room, EAST);
@@ -303,6 +325,12 @@ public class Program
             string state = lever.IsActivated ? "activated" : "inactive";
 
             Console.WriteLine($"Mechanism: {lever.Name} ({state})");
+        }
+
+        foreach (Goblin goblin in room.Goblins)
+        {
+            Console.WriteLine(
+                $"Creature: {goblin.Name} (guarding {goblin.GuardedDirection})");
         }
     }
 

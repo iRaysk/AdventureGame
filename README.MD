@@ -39,3 +39,4 @@ Lesson 04 - Command Refactoring
 Lesson 05 - Lamp and Inheritance
 Lesson 06 - Doors, Keys, and Locks
 Lesson 07 - Levers and World-State
+Lesson 08 - Goblins
