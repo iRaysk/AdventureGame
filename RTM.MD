@@ -21,3 +21,6 @@
 | AGB-FR-007 | VERIFIED | Lamp.cs, UseCommand.cs, LampTests.cs | Lamp activation and persistent state |
 | AGB-FR-024 | PARTIAL | Program.cs | Grue defeat ends the game |
 | AGB-NFR-006 | PARTIAL | ICommand.cs, Command classes | Context-sensitive Grue narration |
+| AGB-FR-014 | PARTIAL | Door.cs, DoorTests.cs | Locked door implemented; chest pending |
+| AGB-FR-015 | PARTIAL | Door.TryOpen, DoorTests.cs | Exact key identity and non-consumption |
+| AGB-FR-016 | PARTIAL | OpenCommand.cs, DoorTests.cs | Door opening implemented; chest pending |

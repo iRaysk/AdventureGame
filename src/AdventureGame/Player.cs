@@ -21,7 +21,6 @@ public class Player
         string.Equals(item.Name, itemName,
             StringComparison.OrdinalIgnoreCase));
   }
-
   public bool TryMove(string direction, out string message)
   {
     if (direction != NORTH && direction != SOUTH &&
@@ -36,6 +35,14 @@ public class Player
     if (destination == null)
     {
       message = $"There is no exit {direction} from {CurrentRoom.Name}.";
+      return false;
+    }
+
+    Door? door = CurrentRoom.GetDoor(direction);
+
+    if (door != null && !door.IsOpen)
+    {
+      message = $"The {door.Name} is closed. You cannot pass.";
       return false;
     }
 

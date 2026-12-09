@@ -6,16 +6,42 @@ namespace AdventureGame;
 public class Program
 {
     public const string QUIT = "QUIT";
-
     private static readonly IReadOnlyList<ICommand> commands = new ICommand[]
     {
-        new GoCommand(),
-        new LookCommand(),
-        new TakeCommand(),
-        new DropCommand(),
-        new InventoryCommand(),
-        new UseCommand()
+    new GoCommand(),
+    new LookCommand(),
+    new TakeCommand(),
+    new DropCommand(),
+    new InventoryCommand(),
+    new UseCommand(),
+    new OpenCommand()
     };
+    private static void ShowDoor(Room room, string direction)
+    {
+        Door? door = room.GetDoor(direction);
+
+        if (door == null)
+        {
+            return;
+        }
+
+        string state;
+
+        if (door.IsOpen)
+        {
+            state = "open";
+        }
+        else if (door.IsLocked)
+        {
+            state = "locked";
+        }
+        else
+        {
+            state = "closed";
+        }
+
+        Console.WriteLine($"{direction} door: {door.Name} ({state})");
+    }
 
     public static bool HasLight(Player player)
     {
@@ -55,9 +81,12 @@ public class Program
 
         Room archive = new Room("Archive",
             "An archive whose shelves hold dust-covered chronicles.", false);
+        Room storage = new Room("Storage",
+            "A small storage room filled with wooden crates.");
 
         entrance.Connect(EAST, gallery);
         gallery.Connect(NORTH, archive);
+        gallery.Connect(EAST, storage);
 
         Item coin = new Item("Old Coin",
             "A tarnished coin stamped with a forgotten crest.");
@@ -71,15 +100,23 @@ public class Program
         Lamp lamp = new Lamp("Lamp",
             "A sturdy oil lamp with a metal switch.");
 
+        Item ironKey = new Item("Iron Key",
+            "An old iron key.");
+
+        Door ironDoor = new Door("Iron Door", ironKey);
+
+        gallery.AttachDoor(EAST, ironDoor);
+
         gallery.PlaceItem(coin);
         gallery.PlaceItem(ring);
         gallery.PlaceItem(lamp);
         archive.PlaceItem(token);
+        archive.PlaceItem(ironKey);
 
         Player player = new Player(entrance);
 
         Console.WriteLine("Adventure Game");
-        Console.WriteLine("Commands: GO <direction>, LOOK, TAKE <item name>, DROP <item name>, INVENTORY, USE <item name>, QUIT.");
+        Console.WriteLine("Commands: GO <direction>, LOOK, TAKE <item name>, DROP <item name>, INVENTORY, USE <item name>, OPEN <object name>, QUIT.");
 
         ShowRoom(player);
 
@@ -91,7 +128,7 @@ public class Program
 
             if (input == "")
             {
-                Console.WriteLine("Enter GO, LOOK, TAKE, DROP, INVENTORY, USE, or QUIT.");
+                Console.WriteLine("Enter GO, LOOK, TAKE, DROP, INVENTORY, USE, OPEN, or QUIT.");
                 continue;
             }
 
@@ -117,7 +154,7 @@ public class Program
 
             if (selected == null)
             {
-                Console.WriteLine("Unknown command. Use GO, LOOK, TAKE, DROP, INVENTORY, USE, or QUIT.");
+                Console.WriteLine("Unknown command. Use GO, LOOK, TAKE, DROP, INVENTORY, USE, OPEN, or QUIT.");
                 continue;
             }
 
@@ -251,6 +288,10 @@ public class Program
 
             Console.WriteLine();
         }
+        ShowDoor(room, NORTH);
+        ShowDoor(room, SOUTH);
+        ShowDoor(room, EAST);
+        ShowDoor(room, WEST);
     }
 
     public static void ShowInventory(Player player)

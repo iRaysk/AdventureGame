@@ -27,6 +27,7 @@ Object-Oriented Programming.
 - DROP <item name>
 - INVENTORY
 - USE <item name>
+- OPEN <object name>
 
 ## Development
 
