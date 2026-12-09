@@ -1,6 +1,6 @@
 namespace AdventureGame;
 
-public class Potion : Item
+public class Potion : UsableItem
 {
     public Potion(string name, string description)
         : base(name, description)
