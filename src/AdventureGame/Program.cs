@@ -114,6 +114,12 @@ public class Program
         Item ironKey = new Item("Iron Key",
             "An old iron key.");
 
+        Weapon weapon = new Weapon("Weapon",
+            "A balanced sword suited to fighting a Goblin.");
+
+        Potion potion = new Potion("Potion",
+            "A small vial of restorative medicine.");
+
         Door ironDoor = new Door("Iron Door", ironKey);
 
         gallery.AttachDoor(EAST, ironDoor);
@@ -131,10 +137,12 @@ public class Program
         gallery.PlaceItem(lamp);
         archive.PlaceItem(token);
         archive.PlaceItem(ironKey);
+        storage.PlaceItem(weapon);
+        workshop.PlaceItem(potion);
 
         Player player = new Player(entrance);
 
-        Console.WriteLine("Adventure Game");
+        Console.WriteLine("Adventure Game - Specialized Item Use");
         Console.WriteLine("Commands: GO <direction>, LOOK, TAKE <item name>, DROP <item name>, INVENTORY, USE <item name>, OPEN <object name>, INTERACT <object name>, QUIT.");
 
         ShowRoom(player);
@@ -261,9 +269,14 @@ public class Program
 
         if (words[0] == USE && words.Length >= 2)
         {
-            string target = string.Join(" ", words, 1, words.Length - 1);
+            string target = string.Join(" ", words,
+                1, words.Length - 1);
 
-            if (player.FindItem(target) is Lamp lamp && !lamp.IsOn)
+            if (UseCommand.TryParseArguments(target,
+                out string itemName, out string? targetName) &&
+                targetName == null &&
+                player.FindItem(itemName) is Lamp lamp &&
+                !lamp.IsOn)
             {
                 return false;
             }

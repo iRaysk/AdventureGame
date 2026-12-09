@@ -20,6 +20,11 @@ public class Room
   {
   }
 
+  public bool RemoveGoblin(Goblin goblin)
+  {
+    return _goblins.Remove(goblin);
+  }
+
   public Room(string name, string description, bool isLit)
   {
     Name = name;

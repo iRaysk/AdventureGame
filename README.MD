@@ -23,12 +23,13 @@ Object-Oriented Programming.
 - GO WEST
 - LOOK
 - QUIT
-- TAKE <item name>
-- DROP <item name>
+- TAKE (item name)
+- DROP (item name)
 - INVENTORY
-- USE <item name>
-- OPEN <object name>
-- INTERACT <object name>
+- USE (item name)
+- USE (weapon name) ON (target name)
+- OPEN (object name)
+- INTERACT (object name)
 
 ## Development
 
@@ -40,3 +41,4 @@ Lesson 05 - Lamp and Inheritance
 Lesson 06 - Doors, Keys, and Locks
 Lesson 07 - Levers and World-State
 Lesson 08 - Goblins
+Lesson 09 - Potions and Weapons
